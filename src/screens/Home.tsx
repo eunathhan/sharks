@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { configured, rpc } from '../lib/api'
+import { P2P, createRoom, transportFor, watchPublicRooms } from '../lib/transport'
 import { DEFAULT_SETTINGS, brlShort } from '../lib/format'
 import { getProfile, saveProfile, saveSession } from '../lib/session'
 import type { PublicRoom } from '../lib/types'
@@ -33,17 +33,16 @@ export function Home() {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
   const [form, setForm] = useState<RoomForm>({ name: '', is_public: true, max_players: 5, settings: DEFAULT_SETTINGS })
 
   useEffect(() => { saveProfile(profile) }, [profile])
 
   useEffect(() => {
-    if (!configured) return
-    let alive = true
-    const load = () => rpc<PublicRoom[]>('list_public_rooms').then((r) => alive && setRooms(r)).catch(() => alive && setRooms([]))
-    void load()
-    const t = setInterval(load, 5000)
-    return () => { alive = false; clearInterval(t) }
+    const stop = watchPublicRooms(setRooms)
+    // no P2P a lista chega aos poucos: depois de alguns segundos, mostra "vazia"
+    const t = setTimeout(() => setRooms((r) => r ?? []), 6000)
+    return () => { stop(); clearTimeout(t) }
   }, [])
 
   const needNick = () => {
@@ -55,27 +54,28 @@ export function Home() {
     if (needNick()) return
     const roomCode = c.trim().toUpperCase()
     if (roomCode.length < 4) { setError('Digite o código da sala.'); return }
-    setBusy(true); setError(null)
+    setBusy(true); setError(null); setInfo(P2P ? 'Procurando a sala...' : null)
     try {
-      const r = await rpc<{ room_id: string; code: string; token: string; player_id: string }>('join_room', {
+      const t = await transportFor(roomCode)
+      const r = await t.rpc<{ room_id: string; code: string; token: string; player_id: string }>('join_room', {
         p_code: roomCode, p_nickname: profile.nickname, p_avatar: profile.avatar, p_token: null,
       })
       saveSession({ roomId: r.room_id, token: r.token, playerId: r.player_id, code: r.code, nickname: profile.nickname })
       play('coin')
       location.hash = `#/s/${r.code}`
-    } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
+    } catch (e) { setError((e as Error).message) } finally { setBusy(false); setInfo(null) }
   }
 
   async function create() {
     if (needNick()) return
-    setBusy(true); setError(null)
+    setBusy(true); setError(null); setInfo(P2P ? 'Preparando o servidor no seu navegador...' : null)
     try {
-      const r = await rpc<{ room_id: string; code: string; token: string; player_id: string }>('create_room', {
+      const r = await createRoom({
         p_nickname: profile.nickname, p_avatar: profile.avatar,
         p_name: form.name.trim() || `Tanque de ${profile.nickname.trim()}`,
         p_is_public: form.is_public, p_max_players: form.max_players, p_settings: form.settings,
       })
-      saveSession({ roomId: r.room_id, token: r.token, playerId: r.player_id, code: r.code, nickname: profile.nickname })
+      saveSession({ roomId: r.room_id, token: r.token, playerId: r.player_id, code: r.code, nickname: profile.nickname, hostDb: r.hostDb })
       play('deal')
       location.hash = `#/s/${r.code}`
     } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
@@ -88,28 +88,28 @@ export function Home() {
         <p className="text-2xl text-muted">Invista, negocie e domine o tanque. Multiplayer de 4 a 5 Sharks.</p>
       </header>
 
-      {!configured && <SetupNotice />}
+      {P2P && <P2PNotice />}
 
       {error && <div className="panel !bg-danger/20 p-3 mb-4 text-danger anim-shake" role="alert">⚠ {error}</div>}
+      {info && <div className="panel p-3 mb-4 text-gold anim-blink">⏳ {info}</div>}
 
       <div className="grid md:grid-cols-2 gap-4">
         <Panel title="Seu Shark">
           <ProfilePicker nickname={profile.nickname} avatar={profile.avatar} onChange={setProfile} />
           <div className="mt-4 grid gap-2">
-            <button className="btn btn-gold btn-lg" disabled={!configured || busy} onClick={() => { play('click'); setCreating((v) => !v) }}>
+            <button className="btn btn-gold btn-lg" disabled={busy} onClick={() => { play('click'); setCreating((v) => !v) }}>
               ＋ Criar sala
             </button>
             <form className="flex items-stretch" onSubmit={(e) => { e.preventDefault(); void join(code) }}>
               <input className="input !w-auto flex-1 uppercase font-pixel !text-sm" placeholder="CÓDIGO" maxLength={6} value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} aria-label="Código da sala" />
-              <button className="btn btn-blue" disabled={!configured || busy}>Entrar em uma sala</button>
+              <button className="btn btn-blue" disabled={busy}>Entrar em uma sala</button>
             </form>
           </div>
         </Panel>
 
         <Panel title="Salas públicas">
-          {!configured ? <p className="text-muted">Configure o servidor para ver as salas.</p>
-            : rooms === null ? <p className="text-muted anim-blink">Procurando salas...</p>
+          {rooms === null ? <p className="text-muted anim-blink">Procurando salas...</p>
             : rooms.length === 0 ? <p className="text-muted">Nenhuma sala pública aberta agora. Crie a sua!</p>
             : (
               <ul className="space-y-2 max-h-80 overflow-auto scroll-thin pr-1">
@@ -165,14 +165,11 @@ function HowToPlay() {
   )
 }
 
-function SetupNotice() {
+function P2PNotice() {
   return (
-    <div className="panel p-4 mb-4 !bg-gold/10">
-      <div className="font-pixel text-[11px] text-gold mb-2">⚙ Servidor multiplayer ainda não conectado</div>
-      <p className="text-xl">
-        Este SHARKS precisa de um projeto Supabase para funcionar online. O dono do repositório deve configurar
-        <code className="text-gold"> VITE_SUPABASE_URL </code> e <code className="text-gold">VITE_SUPABASE_ANON_KEY</code> (veja o README).
-      </p>
+    <div className="panel panel-dark px-4 py-2 mb-4 text-lg text-muted">
+      <span className="font-pixel text-[9px] text-sea mr-2">MODO P2P</span>
+      Sem cadastro e sem servidor: quem cria a sala hospeda a partida no próprio navegador. O criador precisa manter a página aberta enquanto jogam.
     </div>
   )
 }

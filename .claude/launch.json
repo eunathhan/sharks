@@ -1,7 +1,38 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "api-local", "runtimeExecutable": "node", "runtimeArgs": ["local/dev-server.mjs"], "port": 54321 },
-    { "name": "web-local", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--mode", "offline", "--port", "5173", "--strictPort"], "port": 5173 }
+    {
+      "name": "api-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "local/dev-server.mjs"
+      ],
+      "port": 54321
+    },
+    {
+      "name": "web-local",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "offline",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "web-p2p",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    }
   ]
 }

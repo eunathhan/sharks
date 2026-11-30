@@ -38,7 +38,7 @@ const PHASE_TOTAL = (s: GameState) => {
 }
 
 export function Game({ session, onLeave }: { session: Session; onLeave: (forget: boolean) => void }) {
-  const { state: s, error, setError, fatal, busy, act, now, live } = useRoom(session)
+  const { state: s, error, setError, fatal, busy, act, now, live, status, kind } = useRoom(session)
   const left = useCountdown(s?.room?.phase_deadline, now)
   const [muted, setM] = useState(isMuted())
   const lastStatus = useRef<string>('')
@@ -99,11 +99,17 @@ export function Game({ session, onLeave }: { session: Session; onLeave: (forget:
         <div className="flex-1" />
         {s.room.phase_deadline && <Timer seconds={left} total={PHASE_TOTAL(s)} />}
         {inGame && me && <div className="font-pixel text-[11px] text-money" title="Seu saldo">💵 {brlShort(me.cash)}</div>}
-        <span className={`text-base ${live ? 'text-money' : 'text-muted'}`} title={live ? 'Tempo real conectado' : 'Sincronizando'}>● {live ? 'ao vivo' : 'sync'}</span>
+        <span className={`text-base ${live ? 'text-money' : 'text-muted'}`} title={kind === 'host' ? 'Você hospeda esta sala' : live ? 'Conectado' : 'Sincronizando'}>● {kind === 'host' ? 'host' : kind === 'peer' ? (live ? 'p2p' : 'conectando') : live ? 'ao vivo' : 'sync'}</span>
         <button className="btn btn-sm btn-ghost" onClick={() => { setMuted(!muted); setM(!muted) }} aria-label="Som">{muted ? '🔇' : '🔊'}</button>
         <button className="btn btn-sm btn-red" onClick={() => void leave()}>Sair</button>
       </header>
 
+      {kind === 'host' && (
+        <div className="panel panel-dark px-3 py-2 mb-3 text-lg text-gold">🖥 Você hospeda esta sala no seu navegador. <b>Não feche esta página</b> enquanto jogam (recarregar não tem problema).</div>
+      )}
+      {kind === 'peer' && status === 'lost' && (
+        <div className="panel !bg-danger/20 px-3 py-2 mb-3 text-danger anim-blink">📡 Conexão com o criador da sala perdida. Aguardando ele voltar...</div>
+      )}
       {error && (
         <div className="panel !bg-danger/20 p-2 mb-3 text-danger flex items-center gap-2 anim-shake" role="alert">
           <span className="flex-1">⚠ {error}</span>

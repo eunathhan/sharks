@@ -3,7 +3,16 @@
 Webgame multiplayer online (4 a 5 jogadores) inspirado na dinâmica de investimentos do Shark Tank.
 Pixel art 16-bit, em português, jogável direto no navegador, sem cadastro.
 
-**Jogar:** https://eunathhan.github.io/sharks/ (depois de configurar o Supabase, veja abaixo)
+**Jogar:** https://eunathhan.github.io/sharks/
+
+## Dois modos de servidor
+
+| Modo | Quando | Como funciona |
+|---|---|---|
+| **P2P** (padrão) | Sem variáveis do Supabase | Quem cria a sala hospeda o jogo no próprio navegador: o mesmo SQL das regras roda num Postgres em WASM (PGlite, salvo no IndexedDB). Os convidados conversam com ele via WebRTC (Trystero). A descoberta acontece por relays públicos Nostr. Não precisa de conta nem de servidor. O criador deve manter a página aberta; se recarregar, a sala volta. |
+| **Supabase** | `VITE_SUPABASE_URL` definida | O servidor é o Supabase (Postgres + Realtime). A sala sobrevive mesmo se o criador fechar a página. |
+
+No modo P2P a lista de salas públicas é feita por anúncios num canal P2P público (`lobby-v1`).
 
 ## Como funciona
 
@@ -27,7 +36,7 @@ Pixel art 16-bit, em português, jogável direto no navegador, sem cadastro.
   - As propostas secretas só são enviadas ao cliente depois que o leilão fecha.
   - `public.room_signals` é o único dado lido via Realtime: só o id da sala e um contador. Ao receber o sinal, o cliente recarrega o estado.
 
-## Configurar o Supabase (necessário para o jogo online)
+## Configurar o Supabase (opcional — sem ele o jogo usa P2P)
 
 1. Crie uma conta e um projeto grátis em https://supabase.com (**New project**).
 2. No projeto, abra **SQL Editor → New query**, cole todo o conteúdo de `supabase/migrations/0001_sharks.sql` e clique em **Run**.
@@ -52,9 +61,17 @@ gh variable set VITE_SUPABASE_ANON_KEY --body "SUA-CHAVE-ANON" --repo eunathhan/
 gh workflow run deploy.yml --repo eunathhan/sharks
 ```
 
-## Rodar localmente (sem Supabase)
+## Rodar localmente
 
-O servidor local roda **o mesmo SQL** num Postgres embutido (PGlite). Ele não tem Realtime; o cliente sincroniza por polling.
+**Modo P2P** (igual ao site publicado):
+
+```powershell
+npm run dev
+```
+
+Abra http://localhost:5173 em várias abas. Cada aba é um jogador.
+
+**Modo servidor local** (simula o Supabase com o mesmo SQL no PGlite, sincronizando por polling):
 
 ```powershell
 npm install

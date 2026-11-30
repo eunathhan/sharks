@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { configured, rpc } from '../lib/api'
+import { P2P, transportFor } from '../lib/transport'
 import { clearSession, getProfile, getSavedSession, getSession, saveProfile, saveSession } from '../lib/session'
 import type { Session } from '../lib/types'
 import { Logo, Panel } from '../components/pixel'
@@ -24,16 +24,17 @@ function JoinForm({ code, onJoined }: { code: string; onJoined: (s: Session) => 
     setBusy(true); setError(null)
     try {
       saveProfile(profile)
-      const r = await rpc<{ room_id: string; code: string; token: string; player_id: string }>('join_room', {
+      const t = await transportFor(code, token ? saved?.hostDb : undefined)
+      const r = await t.rpc<{ room_id: string; code: string; token: string; player_id: string }>('join_room', {
         p_code: code, p_nickname: profile.nickname || saved?.nickname || 'Shark', p_avatar: profile.avatar, p_token: token,
       })
-      const s: Session = { roomId: r.room_id, token: r.token, playerId: r.player_id, code: r.code, nickname: token ? saved?.nickname : profile.nickname }
+      const s: Session = { roomId: r.room_id, token: r.token, playerId: r.player_id, code: r.code, nickname: token ? saved?.nickname : profile.nickname, hostDb: token ? saved?.hostDb : undefined }
       saveSession(s)
       play('coin')
       onJoined(s)
     } catch (e) {
       setError((e as Error).message)
-      if (token) clearSession(code, true)
+      if (token && /Sessão|removido|encerrada/.test((e as Error).message)) clearSession(code, true)
     } finally { setBusy(false) }
   }
 
@@ -41,7 +42,7 @@ function JoinForm({ code, onJoined }: { code: string; onJoined: (s: Session) => 
     <div className="max-w-lg mx-auto px-3 py-10">
       <div className="flex justify-center mb-6"><a href="#/"><Logo /></a></div>
       <Panel title={`Convite para a sala ${code}`}>
-        {!configured && <p className="text-danger mb-3">Servidor não configurado.</p>}
+        {busy && P2P && <p className="text-gold mb-3 anim-blink">⏳ Procurando o criador da sala...</p>}
         {error && <p className="text-danger mb-3 anim-shake" role="alert">⚠ {error}</p>}
         {saved && (
           <div className="bg-ink/60 p-3 mb-4">
@@ -50,7 +51,7 @@ function JoinForm({ code, onJoined }: { code: string; onJoined: (s: Session) => 
           </div>
         )}
         <ProfilePicker nickname={profile.nickname} avatar={profile.avatar} onChange={setProfile} />
-        <button className="btn btn-lg w-full mt-4" disabled={busy || !configured} onClick={() => void join(null)}>Entrar no tanque</button>
+        <button className="btn btn-lg w-full mt-4" disabled={busy} onClick={() => void join(null)}>Entrar no tanque</button>
         <a href="#/" className="block text-center text-muted mt-3 underline">voltar ao início</a>
       </Panel>
     </div>

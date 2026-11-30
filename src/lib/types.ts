@@ -104,4 +104,4 @@ export interface GameState {
 }
 
 export interface PublicRoom { code: string; name: string; max_players: number; players: number; leader: string; capital: number }
-export interface Session { roomId: string; token: string; playerId: string; code: string; nickname?: string }
+export interface Session { roomId: string; token: string; playerId: string; code: string; nickname?: string; /** só no navegador que criou a sala no modo P2P */ hostDb?: string }

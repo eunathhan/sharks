@@ -54,7 +54,7 @@ export function ResultsPhase({ s, act, busy, isLeader }: PhaseProps) {
               {s.companies.map((c) => {
                 const owner = s.players.find((p) => p.id === c.winner_id)
                 const profit = c.sim?.profit
-                const outcome = c.sim?.outcome === 'falencia' ? '☠️ Faliu' : c.sim?.outcome === 'aquisicao' ? '🏦 Vendida' : (c.sim && c.sim.final_value >= c.sim.start_value ? '📈 Cresceu' : '📉 Encolheu')
+                const outcome = c.sim?.outcome === 'falencia' ? '☠️ Faliu' : c.sim?.outcome === 'aquisicao' ? '🏦 Vendida' : (c.sim && c.sim.final_value >= c.sim.start_value ? '📈 Empresa cresceu' : '📉 Empresa encolheu')
                 return (
                   <tr key={c.idx} className="border-t border-line">
                     <td className="py-1"><div className="flex items-center gap-1"><CompanyLogo seed={c.logo_seed} color={c.logo_color} size={22} />{c.name}</div></td>
