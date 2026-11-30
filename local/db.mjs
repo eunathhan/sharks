@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const ALLOWED = new Set([
   'list_public_rooms', 'create_room', 'join_room', 'get_state', 'set_ready', 'update_room',
   'kick_player', 'leave_room', 'close_room', 'start_game', 'choose_specialty', 'ack_phase',
-  'ask_question', 'place_offer', 'respond_counter', 'play_again',
+  'ask_question', 'place_offer', 'respond_counter', 'play_again', 'add_bot', 'remove_bot',
 ])
 
 export async function createDb() {
@@ -19,7 +19,7 @@ export async function createDb() {
       if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
       if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
     end $$;`)
-  await db.exec(readFileSync(join(root, 'supabase/migrations/0001_sharks.sql'), 'utf8'))
+  for (const f of ['0001_sharks.sql', '0002_bots.sql']) await db.exec(readFileSync(join(root, 'supabase/migrations', f), 'utf8'))
 
   // fila: uma chamada por vez, como transações serializadas
   let chain = Promise.resolve()

@@ -34,23 +34,34 @@ export function Lobby({ s, act, busy, isLeader }: PhaseProps) {
             <div key={p.id} className={`bg-ink/60 p-3 flex flex-col items-center text-center anim-pop ${p.id === s.me ? 'ring-4 ring-gold/60' : ''}`}>
               <div className="h-5">{r.leader_id === p.id && <span title="Líder" className="text-xl">👑</span>}</div>
               <SharkAvatar skin={p.avatar} size={80} className={p.is_ready ? 'anim-bob' : 'opacity-80'} />
-              <div className="font-pixel text-[9px] mt-2 truncate w-full">{p.nickname}</div>
+              <div className="font-pixel text-[9px] mt-2 truncate w-full">{p.is_bot && '🤖 '}{p.nickname}</div>
               <div className="mt-1">
-                {p.is_ready ? <Badge color="bg-money text-ink">Pronto</Badge> : <Badge>Aguardando</Badge>}
+                {p.is_bot ? <Badge color="bg-sea text-ink">Bot {p.bot_style}</Badge>
+                  : p.is_ready ? <Badge color="bg-money text-ink">Pronto</Badge> : <Badge>Aguardando</Badge>}
               </div>
               {!p.online && <div className="text-danger text-base">offline</div>}
-              {isLeader && p.id !== s.me && (
+              {isLeader && p.id !== s.me && (p.is_bot ? (
+                <button className="btn btn-sm btn-ghost mt-2 !text-[8px]" disabled={busy}
+                  onClick={() => void act('remove_bot', { p_target: p.id })}>Remover</button>
+              ) : (
                 <button className="btn btn-sm btn-red mt-2 !text-[8px]" disabled={busy}
                   onClick={() => { if (confirm(`Expulsar ${p.nickname}?`)) void act('kick_player', { p_target: p.id }) }}>Expulsar</button>
-              )}
+              ))}
             </div>
           ) : (
             <div key={`empty-${i}`} className="bg-ink/30 p-3 flex flex-col items-center justify-center text-center border-4 border-dashed border-line min-h-[180px]">
               <span className="text-4xl opacity-40">?</span>
               <span className="text-muted text-lg">Vaga livre</span>
+              {isLeader && (
+                <button className="btn btn-sm btn-blue mt-2 !text-[8px]" disabled={busy}
+                  onClick={() => { play('click'); void act('add_bot') }}>＋ Bot</button>
+              )}
             </div>
           ))}
         </div>
+        {isLeader && count < r.max_players && (
+          <p className="text-muted mt-3 text-lg">Sem gente suficiente? Complete as vagas com 🤖 bots: eles jogam sozinhos, perguntam e fazem ofertas. Dá para jogar contra 3 bots sozinho.</p>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {!isLeader && me && (

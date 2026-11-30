@@ -25,6 +25,8 @@ No modo P2P a lista de salas públicas é feita por anúncios num canal P2P púb
 7. **Leilão:** propostas de valor e participação, secretas ou abertas. O empreendedor aceita, recusa ou faz uma contraproposta. O saldo é validado no servidor.
 8. **Carteiras**, depois uma **simulação** de 4 trimestres com eventos aleatórios (viralizou, crise, grande contrato, concorrente, aquisição...), e por fim o **ranking final**.
 
+**Bots:** no lobby o líder pode completar as vagas com 🤖 bots (Cauteloso, Equilibrado ou Agressivo). Eles rodam no servidor, decidem só com dados públicos e as respostas das perguntas, e jogam a partida inteira. Dá para jogar sozinho contra 3 bots.
+
 ## Arquitetura
 
 - **Frontend:** React + TypeScript + Vite + Tailwind CSS 4 (`src/`). Publicado no GitHub Pages.
@@ -39,7 +41,7 @@ No modo P2P a lista de salas públicas é feita por anúncios num canal P2P púb
 ## Configurar o Supabase (opcional — sem ele o jogo usa P2P)
 
 1. Crie uma conta e um projeto grátis em https://supabase.com (**New project**).
-2. No projeto, abra **SQL Editor → New query**, cole todo o conteúdo de `supabase/migrations/0001_sharks.sql` e clique em **Run**.
+2. No projeto, abra **SQL Editor → New query**, cole o conteúdo de `supabase/migrations/0001_sharks.sql` e clique em **Run**. Depois faça o mesmo com `0002_bots.sql`.
 3. Confira em **Database → Publications → supabase_realtime** se a tabela `room_signals` está marcada. O script já tenta marcar; se não estiver, marque manualmente.
 4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public** (ou *publishable*). Essa chave é pública por natureza, porque as regras de segurança estão no banco.
 5. No GitHub: **Settings → Secrets and variables → Actions → aba Variables → New repository variable**:

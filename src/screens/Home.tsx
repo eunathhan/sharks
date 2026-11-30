@@ -85,7 +85,7 @@ export function Home() {
     <div className="max-w-5xl mx-auto px-3 py-6 sm:py-10">
       <header className="flex flex-col items-center gap-3 mb-8 text-center">
         <Logo />
-        <p className="text-2xl text-muted">Invista, negocie e domine o tanque. Multiplayer de 4 a 5 Sharks.</p>
+        <p className="text-2xl text-muted">Invista, negocie e domine o tanque. Multiplayer de 4 a 5 Sharks — com amigos ou contra 🤖 bots.</p>
       </header>
 
       {P2P && <P2PNotice />}

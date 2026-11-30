@@ -14,6 +14,12 @@
 - Verificado no build de produção local com 4 abas e relays públicos reais: criar sala, entrar pelo link, entrar pela lista pública, criador recarregando no lobby (a sala volta), partida completa até o ranking.
 - Limitação: se o criador fechar a página de vez, a sala para até ele voltar (Reconectar).
 
+## 2026-11-30 — v0.3: bots
+
+- Líder adiciona/remove 🤖 bots no lobby (`0002_bots.sql`, idempotente; o host P2P aplica sozinho).
+- Bots no servidor: especialidade, perguntas, ofertas (por personalidade) e contrapropostas, sem ler dados escondidos.
+- Verificado: 13 testes (5x), 6 partidas simuladas (bots compraram 32 de 48 empresas), e 1 aba contra 3 bots até o ranking no build de produção P2P.
+
 **Pendente**
 - Testado no link publicado (eunathhan.github.io/sharks) com 2 abas na mesma máquina: criar sala privada e entrar pelo convite. Falta um teste entre máquinas/redes diferentes (ex.: celular no 4G).
 - Supabase continua opcional; não foi testado num projeto real.

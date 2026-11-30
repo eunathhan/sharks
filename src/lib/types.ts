@@ -44,6 +44,8 @@ export interface Player {
   online: boolean
   acked: boolean
   left: boolean
+  is_bot?: boolean
+  bot_style?: 'cauteloso' | 'equilibrado' | 'agressivo'
 }
 
 export interface SimPoint { q: number; value: number; event: string | null; text: string | null; change: number }

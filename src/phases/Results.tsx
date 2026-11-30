@@ -18,7 +18,7 @@ export function ResultsPhase({ s, act, busy, isLeader }: PhaseProps) {
       <Panel className="text-center anim-pop">
         <div className="font-pixel text-[11px] text-muted">🏆 SHARK VENCEDOR</div>
         <SharkAvatar skin={winner?.p.avatar ?? 0} size={128} className="anim-bob mx-auto my-3" />
-        <div className="font-pixel text-2xl text-gold">{winner?.p.nickname}</div>
+        <div className="font-pixel text-2xl text-gold">{winner?.p.is_bot && '🤖 '}{winner?.p.nickname}</div>
         <div className="text-3xl text-money mt-2">{brl(winner?.final)}</div>
         <div className={`text-xl ${winner && winner.pl >= 0 ? 'text-money' : 'text-danger'}`}>{winner && (winner.pl >= 0 ? '+' : '')}{brl(winner?.pl)} sobre o capital inicial</div>
       </Panel>
@@ -33,7 +33,7 @@ export function ResultsPhase({ s, act, busy, isLeader }: PhaseProps) {
               {rows.map((r, i) => (
                 <tr key={r.p.id} className={`border-t border-line ${r.p.id === s.me ? 'bg-panel2' : ''}`}>
                   <td className="font-pixel text-[10px] text-gold py-2">{i + 1}º</td>
-                  <td><div className="flex items-center gap-2"><SharkAvatar skin={r.p.avatar} size={28} />{r.p.nickname}</div></td>
+                  <td><div className="flex items-center gap-2"><SharkAvatar skin={r.p.avatar} size={28} />{r.p.is_bot && '🤖 '}{r.p.nickname}</div></td>
                   <td>{brl(capital)}</td>
                   <td>{brl(r.invested)}</td>
                   <td>{brl(r.p.cash)}</td>

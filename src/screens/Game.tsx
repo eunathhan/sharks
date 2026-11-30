@@ -160,7 +160,7 @@ function SharksList({ s }: { s: GameState }) {
               <SharkAvatar skin={p.avatar} size={36} />
               <div className="flex-1 min-w-0">
                 <div className="truncate">
-                  {s.room.leader_id === p.id && '👑 '}{p.nickname}{p.id === s.me && ' (você)'}
+                  {s.room.leader_id === p.id && '👑 '}{p.is_bot && '🤖 '}{p.nickname}{p.id === s.me && ' (você)'}
                   {!p.online && <span className="text-danger text-base"> · offline</span>}
                   {p.left && <span className="text-danger text-base"> · saiu</span>}
                 </div>

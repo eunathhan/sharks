@@ -3,6 +3,7 @@
 // e atende os pedidos dos convidados via WebRTC (Trystero).
 import { joinRoom } from 'trystero'
 import migration from '../../../supabase/migrations/0001_sharks.sql?raw'
+import botsMigration from '../../../supabase/migrations/0002_bots.sql?raw'
 import { APP_ID, READ_ONLY, REMOTE_ALLOWED, type RpcRequest, type RpcResponse } from './common'
 import { getLobby } from './lobby'
 import { GameError, type Transport } from '../transport'
@@ -29,6 +30,7 @@ async function createHost(dbId: string): Promise<Host> {
   const db = await PGlite.create(`idb://sharks-${dbId}`)
   const ready = (await db.query<{ ok: boolean }>(`select to_regclass('sharks.rooms') is not null as ok`)).rows[0].ok
   if (!ready) { await db.exec(ROLES); await db.exec(migration) }
+  await db.exec(botsMigration) // idempotente: atualiza salas antigas também
 
   // uma chamada por vez = transações serializadas, como no servidor
   let chain: Promise<unknown> = Promise.resolve()

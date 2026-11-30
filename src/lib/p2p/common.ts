@@ -7,6 +7,7 @@ export const APP_ID = 'sharks-game.eunathhan.github.io'
 export const REMOTE_ALLOWED = new Set([
   'join_room', 'get_state', 'set_ready', 'update_room', 'kick_player', 'leave_room', 'close_room',
   'start_game', 'choose_specialty', 'ack_phase', 'ask_question', 'place_offer', 'respond_counter', 'play_again',
+  'add_bot', 'remove_bot',
 ])
 /** Chamadas que não mudam a sala (não precisam avisar os outros). */
 export const READ_ONLY = new Set(['get_state', 'list_public_rooms'])

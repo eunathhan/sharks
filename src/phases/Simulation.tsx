@@ -45,7 +45,7 @@ export function SimulationPhase({ s, now }: PhaseProps) {
             <li key={p.id} className="flex items-center gap-2 bg-ink/50 p-1">
               <span className="font-pixel text-[10px] w-6 text-gold">{i + 1}º</span>
               <SharkAvatar skin={p.avatar} size={30} />
-              <span className="flex-1">{p.nickname}</span>
+              <span className="flex-1">{p.is_bot && '🤖 '}{p.nickname}</span>
               <span className="text-2xl text-money">{brlShort(patrimonyAt(s, p.id, q))}</span>
             </li>
           ))}
