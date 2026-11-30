@@ -14,9 +14,9 @@
 - Verificado no build de produção local com 4 abas e relays públicos reais: criar sala, entrar pelo link, entrar pela lista pública, criador recarregando no lobby (a sala volta), partida completa até o ranking.
 - Limitação: se o criador fechar a página de vez, a sala para até ele voltar (Reconectar).
 
-**Pendente (v0.1)**
-- Criar o projeto Supabase e definir as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no GitHub (ver README). Sem isso, o link publicado mostra o aviso "servidor não conectado".
-- Testar no Supabase real (Realtime + RLS) depois da configuração.
+**Pendente**
+- Testado no link publicado (eunathhan.github.io/sharks) com 2 abas na mesma máquina: criar sala privada e entrar pelo convite. Falta um teste entre máquinas/redes diferentes (ex.: celular no 4G).
+- Supabase continua opcional; não foi testado num projeto real.
 
 **Ideias para próximas versões**
 - Ofertas conjuntas de 2 Sharks na mesma empresa.
